@@ -41,7 +41,7 @@ tr.bad td input.amt{border-color:#c0392b;background:#fff5f4}
 .sum b{display:block;font-size:28px;line-height:1.2}
 .sum span{font-size:14px;color:#3f4950}
 .set{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-.rule{margin:0;align-self:end;padding-bottom:8px;font-size:15px;color:#3f4950}
+.rule{margin:0;align-self:end;padding-bottom:9px;font-size:15px;color:#3f4950;white-space:nowrap}
 .set label{font-size:14px;font-weight:700;color:#3f4950}
 .set input{display:block;width:100%;margin-top:4px;font:inherit;font-size:18px;padding:6px 10px;border:1.5px solid #b9c1c8;border-radius:5px}
 #go{width:100%;min-height:60px;font-size:22px;justify-content:center;background:#14458c;border-color:#14458c;color:#fff}
@@ -98,7 +98,7 @@ tr.bad td input.amt{border-color:#c0392b;background:#fff5f4}
 </div>
 <div class="set">
 <label>발행일<input type="date" id="date"></label>
-<p class="rule">결제금액 <b>30,000원마다 1장</b></p>
+<p class="rule"><b>3만 원마다 1장</b> 자동 계산</p>
 </div>
 <button id="go" type="button">응모권 인쇄</button>
 <p id="msg" role="alert"></p>
