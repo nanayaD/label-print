@@ -48,6 +48,19 @@ details{margin-top:20px}summary{cursor:pointer;font-weight:700}
  body{background:#fff}main{display:none}#print{display:block}
  .lab{break-after:page;break-inside:avoid}.lab:last-child{break-after:auto}
 }
+@media (prefers-reduced-motion:no-preference){
+ form,.side{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}.side{animation-delay:.08s}
+ main>header{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+ button{transition:transform .12s ease,background-color .15s ease,box-shadow .15s ease}
+ button:active{transform:scale(.97)}
+ #go:hover{box-shadow:0 6px 16px rgba(20,69,140,.28)}
+ #msg:not(:empty){animation:slidein .3s cubic-bezier(.2,.8,.2,1)}
+ @keyframes slidein{from{opacity:0;transform:translateY(-6px)}}
+ #stage{transition:box-shadow .2s ease}#stage.flash{animation:flash .5s ease}
+ @keyframes flash{30%{box-shadow:0 0 0 4px rgba(21,88,176,.35)}}
+ .seg button{transition:background-color .2s ease,color .2s ease}
+}
 </style>
 </head>
 <body>
@@ -144,7 +157,7 @@ $('form').addEventListener('submit',e=>{
  const L=render();$('print').replaceChildren(...Array.from({length:n},()=>L.cloneNode(true)));
  window.print();
 });
-$('next').onclick=()=>{setMode(true);$('name').value='';$('tel').value='';$('cnt').value=10;$('msg').textContent='';$('print').replaceChildren();render();$('name').focus()};
+$('next').onclick=()=>{setMode(true);const st=$('stage');st.classList.remove('flash');void st.offsetWidth;st.classList.add('flash');$('name').value='';$('tel').value='';$('cnt').value=10;$('msg').textContent='';$('print').replaceChildren();render();$('name').focus()};
 
 /* ── 성명 칸: 영문 자판 입력을 두벌식 한글로 조합 ── */
 const NM=$('name'),CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',

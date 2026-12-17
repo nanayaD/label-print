@@ -124,6 +124,29 @@ dialog#pop[open]{animation:popin .16s ease-out}
 #popOk.danger{background:var(--red);border-color:var(--red);color:#fff}
 #popOk.blue{background:var(--blue);border-color:var(--blue);color:#fff}
 @media print{dialog#pop{display:none}}
+/* ── 가벼운 모션 (움직임 줄이기 설정 시 끔) ── */
+@media (prefers-reduced-motion:no-preference){
+ .card{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+ .right .card{animation-delay:.08s}
+ header{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+ tr.enter{animation:rowin .32s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes rowin{from{opacity:0;transform:translateX(-10px)}}
+ button,.file{transition:transform .12s ease,background-color .15s ease,box-shadow .15s ease}
+ button:active:not(:disabled),.file:active{transform:scale(.97)}
+ .primary:hover{box-shadow:0 6px 16px rgba(15,74,156,.25)}
+ .sum b.bump{animation:bump .4s cubic-bezier(.3,1.6,.5,1)}
+ @keyframes bump{40%{transform:scale(1.14);color:var(--blue)}}
+ #msg.show,.msgbox.show{animation:slidein .3s cubic-bezier(.2,.8,.2,1)}
+ @keyframes slidein{from{opacity:0;transform:translateY(-6px)}}
+ td.st .ok{animation:okpop .45s cubic-bezier(.3,1.5,.5,1) both}
+ @keyframes okpop{from{opacity:0;transform:scale(.6)}}
+ tr.done td input{transition:background-color .4s ease,color .4s ease}
+ #pv.from-r{animation:fromR .28s cubic-bezier(.2,.8,.2,1)}#pv.from-l{animation:fromL .28s cubic-bezier(.2,.8,.2,1)}
+ @keyframes fromR{from{opacity:0;translate:24px 0}}@keyframes fromL{from{opacity:0;translate:-24px 0}}
+ .step i{animation:pulse 2.4s ease-in-out 1s 2}
+ @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(15,74,156,.15)}}
+}
 </style>
 </head>
 <body>
@@ -206,11 +229,12 @@ function popup({title,text='',ok='네',no='아니요',tone='blue',icon='?'}){
  });
 }
 /* ── 행 관리 ── */
-const tb=$('rows');
+const tb=$('rows');let booted=false,enterN=0,enterT;
 function addRow(d={},after){
  const tr=document.createElement('tr');
  tr.innerHTML='<td class="no"></td><td><input class="nm ko" maxlength="40" spellcheck="false" aria-label="성명"></td><td><input class="tel" inputmode="numeric" maxlength="14" aria-label="연락처"></td><td><input class="amt" inputmode="numeric" aria-label="결제금액"></td><td><input class="cnt" inputmode="numeric" maxlength="3" aria-label="장수"></td><td class="st"></td><td class="x"><button type="button" aria-label="이 줄 삭제" title="삭제">×</button></td>';
  fill(tr,d);
+ if(booted){tr.classList.add('enter');tr.style.animationDelay=Math.min(enterN++*30,360)+'ms';clearTimeout(enterT);enterT=setTimeout(()=>enterN=0,50)}
  if(after)after.after(tr);else tb.append(tr);return tr;
 }
 const q=(tr,c)=>tr.querySelector('.'+c);
@@ -232,6 +256,7 @@ function rowData(tr){
  const auto=Math.floor(amt/UNIT),sn=tr.dataset.sn?JSON.parse(tr.dataset.sn):null;
  return {tr,name,tel,amt,manual,auto,cnt:q(tr,'cnt').value.trim()?manual:auto,sn};
 }
+function setNum(id,v,u){const e=$(id),old=e.dataset.v;e.innerHTML=v+'<em>'+u+'</em>';if(old!==undefined&&+old!==v){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}e.dataset.v=v}
 function update(){
  let people=0,tickets=0;
  [...tb.rows].forEach((tr,i)=>{
@@ -240,7 +265,7 @@ function update(){
   tr.classList.toggle('bad',!!(r.amt&&!r.auto&&!r.manual));
   if(!r.sn&&r.name&&r.cnt>0){people++;tickets+=r.cnt}
  });
-  $('sTickets').innerHTML=tickets+'<em>장</em>';$('sPages').innerHTML=Math.ceil(tickets/PER)+'<em>장</em>';$('sPeople').innerHTML=people+'<em>명</em>';
+  setNum('sTickets',tickets,'장');setNum('sPages',Math.ceil(tickets/PER),'장');setNum('sPeople',people,'명');
  $('go').classList.toggle('idle',!tickets);
  $('go').textContent=tickets?'🖨 응모권 인쇄하기 (A4 '+Math.ceil(tickets/PER)+'장)':'🖨 응모권 인쇄하기';
  const [yy,mm,dd]=($('date').value||today()).split('-');$('dateText').textContent=yy+'년 '+(+mm)+'월 '+(+dd)+'일'+(($('date').value||today())===today()?' (오늘)':'');
@@ -336,8 +361,8 @@ function report(n,res){
  const how=res.header?Object.keys(lab).filter(k=>m[k]!=null).map(k=>lab[k]+'='+(res.header[m[k]]||'')).join(', '):'열 내용으로 자동 판단';
  info('✓ '+n+'명을 불러왔습니다. ('+how+')','msg1');
 }
-function info(t,id){const m=$(id||'msg');m.className=(id?'msgbox ':'')+'show ok';m.textContent=t}
-function err(t,id){const m=$(id||'msg');m.className=(id?'msgbox ':'')+'show';m.textContent=t}
+function info(t,id){const m=$(id||'msg');m.className='';void m.offsetWidth;m.className=(id?'msgbox ':'')+'show ok';m.textContent=t}
+function err(t,id){const m=$(id||'msg');m.className='';void m.offsetWidth;m.className=(id?'msgbox ':'')+'show';m.textContent=t}
 function hideMsg(){for(const id of['msg','msg1']){$(id).className=id==='msg1'?'msgbox':'';$(id).textContent=''}}
 tb.addEventListener('paste',e=>{
  const text=(e.clipboardData||window.clipboardData).getData('text');
@@ -463,7 +488,8 @@ function preview(){
  pv.style.transform='scale('+z+')';pv.style.height=ps[0].offsetHeight*z+'px';
  $('pvInfo').textContent=kind?'('+kind+')':'';
 }
-$('pvPrev').onclick=()=>{pvPage--;preview()};$('pvNext').onclick=()=>{pvPage++;preview()};
+function slide(c){const v=$('pv');v.classList.remove('from-l','from-r');void v.offsetWidth;v.classList.add(c)}
+$('pvPrev').onclick=()=>{pvPage--;preview();slide('from-l')};$('pvNext').onclick=()=>{pvPage++;preview();slide('from-r')};
 function doPrint(list,remember){
  $('print').replaceChildren(...pages(list));
  if(remember){const last=list.map(r=>({name:r.name,tel:r.tel,date:r.date,serial:r.serial}));store.set(LKEY,last);showLast()}
@@ -552,7 +578,7 @@ $('modeKo').onclick=()=>setMode(true);$('modeEn').onclick=()=>setMode(false);
 
 let restored=store.get(RKEY,[]);
 for(const r of restored){if(Array.isArray(r))addRow({name:r[0],tel:r[1],amt:r[2],cnt:r[3]});else addRow(r)}
-ensureBlank();showLast();update();q(tb.rows[0],'nm').focus();
+ensureBlank();showLast();update();booted=true;q(tb.rows[0],'nm').focus();
 if(restored.length)info('이전에 입력하던 '+restored.length+'줄을 그대로 불러왔습니다.','msg1');
 addEventListener('resize',preview);
 </script>
