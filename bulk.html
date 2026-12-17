@@ -29,12 +29,12 @@ table{width:100%;border-collapse:collapse}
 th{font-size:14px;text-align:left;color:#3f4950;padding:4px 6px;border-bottom:2px solid #cfd5da;white-space:nowrap}
 td{padding:4px 3px;border-bottom:1px solid #e3e7ea;vertical-align:middle}
 td.no{width:34px;text-align:right;color:#7c8790;font-size:14px;padding-right:8px}
-td input{width:100%;font:inherit;font-size:18px;padding:6px 9px;border:1.5px solid #b9c1c8;border-radius:5px;background:#fff}
+td input{width:100%;font:inherit;font-size:16px;padding:6px 7px;border:1.5px solid #b9c1c8;border-radius:5px;background:#fff}
 td input.amt,td input.cnt{text-align:right}
 td input.cnt::placeholder{color:#14458c;font-weight:700;opacity:1}
 td.x{width:40px}td.x button{min-height:36px;padding:0 10px;border:0;color:#7c8790;font-size:20px}
 tr.bad td input.amt{border-color:#c0392b;background:#fff5f4}
-.c1{width:26%}.c2{width:28%}.c3{width:24%}.c4{width:14%}
+.c1{width:25%}.c2{width:29%}.c3{width:21%}.c4{width:10%}
 #add{width:100%;margin-top:10px;border-style:dashed}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .sum div{background:#f4f6f8;border-radius:6px;padding:10px 12px}
@@ -59,12 +59,24 @@ tr.bad td input.amt{border-color:#c0392b;background:#fff5f4}
 .tk .nm,.tk .tel{position:absolute;left:24mm;width:72mm;height:7mm;display:flex;align-items:flex-end;font-weight:700;white-space:nowrap;line-height:1.1}
 .tk .nm{top:39.2mm;font-size:6.3mm}.tk .tel{top:51.5mm;font-size:5.6mm;letter-spacing:.1mm}
 .tk .ck{position:absolute;left:8.4mm;top:78.6mm;width:4.4mm;height:4.6mm}
+.tk .sn{position:absolute;right:8.5mm;top:80.2mm;font-size:2.9mm;font-weight:700;letter-spacing:.1mm;color:#222}
 #print{display:none}
 @media print{
  @page{size:A4;margin:0}
  body{background:#fff}main{display:none}#print{display:block}
  .page{break-after:page}.page:last-child{break-after:auto}
 }
+td.ckb{width:30px;text-align:center}td.ckb input{width:20px;height:20px;padding:0}
+td.st{width:96px;font-size:13px;line-height:1.25;color:#1d6b3a;font-weight:700;white-space:nowrap}
+tr.done td input:not([type=checkbox]){background:#f1f3f5;color:#5b6670;border-color:#dde2e6}
+.btn2{width:100%;justify-content:center;margin-top:10px}
+.re{margin-top:14px;padding-top:14px;border-top:1px solid #e3e7ea}
+.re h3{font-size:15px;margin:0 0 8px;color:#3f4950}
+.reline{display:flex;gap:8px}.reline input{flex:1;min-width:0;font:inherit;font-size:17px;padding:6px 10px;border:1.5px solid #b9c1c8;border-radius:5px}
+.reline button{white-space:nowrap}
+#ask{display:none;margin:10px 0 0;padding:12px 14px;background:#eef7f0;border:2px solid #1d6b3a;border-radius:8px}
+#ask p{margin:0 0 8px;font-weight:700}#ask .reline button:first-child{background:#1d6b3a;border-color:#1d6b3a;color:#fff}
+.sub{font-size:13px;color:#5b6670}
 </style>
 </head>
 <body>
@@ -77,15 +89,16 @@ tr.bad td input.amt{border-color:#c0392b;background:#fff5f4}
 <span style="font-size:14px;font-weight:700;color:#3f4950">성명 입력</span>
 <div class="seg" role="group" aria-label="성명 입력 언어"><button type="button" id="modeKo" aria-pressed="true">한글</button><button type="button" id="modeEn" aria-pressed="false">영문</button></div>
 </div>
-<p class="tip">엑셀에서 <b>성명 · 연락처 · 결제금액</b> 순서의 칸을 여러 줄 복사한 뒤, 아래 표의 성명 칸에 붙여넣으면(Ctrl+V) 한 번에 들어갑니다. 장수는 금액으로 자동 계산되며, 직접 적으면 그 값이 우선합니다.</p>
+<p class="tip">엑셀 파일(.xlsx, .csv)을 불러오거나, 엑셀에서 여러 줄을 복사해 표의 성명 칸에 붙여넣으세요(Ctrl+V). 열 제목(이름·전화·금액 등)이나 내용을 보고 <b>성명 · 연락처 · 결제금액</b>을 자동으로 찾습니다. 장수는 금액으로 계산되며, 직접 적으면 그 값이 우선합니다.</p>
 <div class="bar">
-<label class="file">CSV 파일 불러오기<input type="file" id="csv" accept=".csv,.txt,text/csv"></label>
-<button type="button" id="tpl">양식 파일 받기</button>
+<label class="file">엑셀 파일 불러오기<input type="file" id="csv" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+<button type="button" id="tpl">양식 받기</button>
 <span class="sp"></span>
+<button type="button" id="clearDone">출력된 줄 삭제</button>
 <button type="button" id="clear">목록 비우기</button>
 </div>
 <table>
-<thead><tr><th></th><th class="c1">성명 (상호)</th><th class="c2">연락처</th><th class="c3">결제금액 (원)</th><th class="c4">장수</th><th></th></tr></thead>
+<thead><tr><th><input type="checkbox" id="all" aria-label="전체 선택" style="width:20px;height:20px"></th><th></th><th class="c1">성명 (상호)</th><th class="c2">연락처</th><th class="c3">결제금액 (원)</th><th class="c4">장수</th><th>상태</th><th></th></tr></thead>
 <tbody id="rows"></tbody>
 </table>
 <button type="button" id="add">+ 줄 추가</button>
@@ -93,7 +106,7 @@ tr.bad td input.amt{border-color:#c0392b;background:#fff5f4}
 </section>
 <aside class="card right">
 <div class="sum">
-<div><span>고객</span><b id="sPeople">0</b></div>
+<div><span>새 고객</span><b id="sPeople">0</b></div>
 <div><span>응모권</span><b id="sTickets">0</b></div>
 <div><span>A4 용지</span><b id="sPages">0</b></div>
 </div>
@@ -101,21 +114,27 @@ tr.bad td input.amt{border-color:#c0392b;background:#fff5f4}
 <label>발행일<input type="date" id="date"></label>
 <p class="rule"><b>3만 원마다 1장</b> 자동 계산</p>
 </div>
-<button id="go" type="button">응모권 인쇄</button>
+<button id="go" type="button">새 고객 인쇄</button>
+<div id="ask" role="status"><p id="askText">인쇄가 잘 되었나요?</p><div class="reline"><button type="button" id="askYes">네, 출력 완료로 표시</button><button type="button" id="askNo">아니요</button></div><p class="sub" style="margin:8px 0 0;font-weight:400">출력 완료로 표시한 고객은 다음 인쇄에서 빠지고, 일련번호가 확정됩니다.</p></div>
 <p id="msg" role="alert"></p>
-<h2>미리보기 <span id="pvInfo" style="font-size:14px;color:#3f4950;font-weight:400"></span></h2>
+<div class="re">
+<h3>다시 인쇄</h3>
+<button type="button" id="reSel" class="btn2" style="margin-top:0">선택한 고객 다시 인쇄</button>
+<div class="reline" style="margin-top:10px"><input id="rePages" placeholder="지난 인쇄의 쪽 번호 (예: 3, 5-6)" aria-label="다시 인쇄할 쪽 번호"><button type="button" id="rePg">쪽 인쇄</button></div>
+<p class="sub" id="lastInfo" style="margin:6px 0 0"></p>
+</div>
+<h2 style="margin-top:18px">미리보기 <span id="pvInfo" style="font-size:14px;color:#3f4950;font-weight:400"></span></h2>
 <div id="stage"><div id="pv"></div></div>
-<p class="note">인쇄 창에서 용지 A4, 여백 없음, 배율 100%(실제 크기)로 인쇄한 뒤 점선을 따라 자르세요. '동의함'은 자동 체크됩니다. 입력한 고객 목록은 이 PC 브라우저에만 저장되고 외부로 전송되지 않습니다. 출력이 끝나면 '목록 비우기'로 지워 주세요.</p>
+<p class="note">인쇄 창에서 용지 A4, 여백 없음, 배율 100%(실제 크기)로 인쇄한 뒤 점선을 따라 자르세요. '동의함'은 자동 체크되고, 오른쪽 아래에 일련번호가 찍힙니다. 입력한 고객 목록은 이 PC 브라우저에만 저장되고 외부로 전송되지 않습니다.</p>
 </aside>
 </div>
 </main>
 <div id="print"></div>
 <script>
-const $=id=>document.getElementById(id),UNIT=30000,PER=6,RKEY='raffle-bulk-rows';
+const $=id=>document.getElementById(id),UNIT=30000,PER=6,RKEY='raffle-bulk-rows',LKEY='raffle-bulk-last';
 const CK='<svg class="ck" viewBox="0 0 10 10"><path d="M1.6 5.2 4.1 7.8 8.8 1.6" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 $('date').value=today();
-function unit(){return UNIT}
 function fmt(v){
  const d=String(v).replace(/\D/g,'').slice(0,12);
  if(/^1[568]\d\d/.test(d)&&d.length<=8)return d.length>4?d.slice(0,4)+'-'+d.slice(4):d;
@@ -124,143 +143,304 @@ function fmt(v){
  if(r.length<=4)return d.slice(0,a)+'-'+r;
  return d.slice(0,a)+'-'+r.slice(0,r.length-4)+'-'+r.slice(-4);
 }
-const money=v=>{const n=String(v).replace(/[^\d]/g,'');return n?Number(n).toLocaleString('ko-KR'):''};
-const num=v=>Number(String(v).replace(/[^\d]/g,''))||0;
+const money=v=>{const n=String(v).replace(/[^\d.]/g,'').split('.')[0];return n?Number(n).toLocaleString('ko-KR'):''};
+const num=v=>Number(String(v).replace(/[^\d.]/g,'').split('.')[0])||0;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 /* ── 행 관리 ── */
 const tb=$('rows');
-function addRow(d={},focus){
+function addRow(d={},after){
  const tr=document.createElement('tr');
- tr.innerHTML='<td class="no"></td><td><input class="nm ko" maxlength="40" spellcheck="false" aria-label="성명"></td><td><input class="tel" inputmode="numeric" maxlength="14" aria-label="연락처"></td><td><input class="amt" inputmode="numeric" aria-label="결제금액"></td><td><input class="cnt" inputmode="numeric" maxlength="3" aria-label="장수"></td><td class="x"><button type="button" aria-label="이 줄 삭제" title="삭제">×</button></td>';
- const q=c=>tr.querySelector('.'+c);
- q('nm').value=d.name||'';q('tel').value=d.tel?fmt(d.tel):'';q('amt').value=d.amt?money(d.amt):'';q('cnt').value=d.cnt||'';
- tb.append(tr);if(focus)q('nm').focus();return tr;
+ tr.innerHTML='<td class="ckb"><input type="checkbox" class="sel" aria-label="선택"></td><td class="no"></td><td><input class="nm ko" maxlength="40" spellcheck="false" aria-label="성명"></td><td><input class="tel" inputmode="numeric" maxlength="14" aria-label="연락처"></td><td><input class="amt" inputmode="numeric" aria-label="결제금액"></td><td><input class="cnt" inputmode="numeric" maxlength="3" aria-label="장수"></td><td class="st"></td><td class="x"><button type="button" aria-label="이 줄 삭제" title="삭제">×</button></td>';
+ fill(tr,d);
+ if(after)after.after(tr);else tb.append(tr);return tr;
+}
+const q=(tr,c)=>tr.querySelector('.'+c);
+function fill(tr,d){
+ q(tr,'nm').value=d.name||'';q(tr,'tel').value=d.tel?fmt(d.tel):'';q(tr,'amt').value=d.amt?money(d.amt):'';q(tr,'cnt').value=d.cnt||'';
+ tr.dataset.sn=d.sn?JSON.stringify(d.sn):'';paintStatus(tr);
+}
+function isEmpty(tr){return !['nm','tel','amt','cnt'].some(c=>q(tr,c).value)}
+function snList(sn){return sn?Array.from({length:sn.n},(_,k)=>sn.d+'-'+String(sn.s+k).padStart(4,'0')):[]}
+function paintStatus(tr){
+ const sn=tr.dataset.sn?JSON.parse(tr.dataset.sn):null,st=q(tr,'st');
+ tr.classList.toggle('done',!!sn);
+ tr.querySelectorAll('input:not(.sel)').forEach(i=>i.readOnly=!!sn);
+ if(sn){const l=snList(sn);st.innerHTML='출력됨<br><span class="sub">'+l[0].slice(5)+(l.length>1?'~'+l[l.length-1].slice(5):'')+'</span>';st.title='일련번호 '+l[0]+(l.length>1?' ~ '+l[l.length-1]:'')}
+ else{st.textContent='';st.title=''}
 }
 function rowData(tr){
- const q=c=>tr.querySelector('.'+c).value;
- const name=q('nm').trim(),tel=q('tel'),amt=num(q('amt')),manual=num(q('cnt'));
- const auto=Math.floor(amt/unit());
- return {name,tel,amt,manual,cnt:q('cnt').trim()?manual:auto,auto};
+ const name=q(tr,'nm').value.trim(),tel=q(tr,'tel').value,amt=num(q(tr,'amt').value),manual=num(q(tr,'cnt').value);
+ const auto=Math.floor(amt/UNIT),sn=tr.dataset.sn?JSON.parse(tr.dataset.sn):null;
+ return {tr,name,tel,amt,manual,auto,cnt:q(tr,'cnt').value.trim()?manual:auto,sn};
 }
 function update(){
  let people=0,tickets=0;
  [...tb.rows].forEach((tr,i)=>{
-  tr.cells[0].textContent=i+1;const r=rowData(tr),c=tr.querySelector('.cnt');
-  c.placeholder=r.amt?String(r.auto):'';
+  tr.cells[1].textContent=i+1;const r=rowData(tr);
+  q(tr,'cnt').placeholder=r.amt?String(r.auto):'';
   tr.classList.toggle('bad',!!(r.amt&&!r.auto&&!r.manual));
-  if(r.name&&r.cnt>0){people++;tickets+=r.cnt}
+  if(!r.sn&&r.name&&r.cnt>0){people++;tickets+=r.cnt}
  });
  $('sPeople').textContent=people;$('sTickets').textContent=tickets;$('sPages').textContent=Math.ceil(tickets/PER);
- $('msg').textContent='';preview();save();
+ $('go').textContent=tickets?'새 고객 인쇄 ('+tickets+'매, A4 '+Math.ceil(tickets/PER)+'장)':'새 고객 인쇄';
+ const sel=selected().length;$('reSel').textContent=sel?'선택한 고객 다시 인쇄 ('+sel+'명)':'선택한 고객 다시 인쇄';
+ preview();save();
 }
+function selected(){return [...tb.rows].filter(tr=>q(tr,'sel').checked)}
 function save(){
- const rows=[...tb.rows].map(tr=>[...tr.querySelectorAll('input')].map(i=>i.value)).filter(r=>r.some(Boolean));
- try{rows.length?localStorage.setItem(RKEY,JSON.stringify(rows)):localStorage.removeItem(RKEY)}catch(e){}
- $('saved').textContent=rows.length?'입력 내용이 이 PC에 자동 저장됩니다.':'';
+ const rows=[...tb.rows].filter(tr=>!isEmpty(tr)).map(tr=>({name:q(tr,'nm').value,tel:q(tr,'tel').value,amt:q(tr,'amt').value,cnt:q(tr,'cnt').value,sn:tr.dataset.sn?JSON.parse(tr.dataset.sn):null}));
+ rows.length?store.set(RKEY,rows):store.del(RKEY);
+ $('saved').textContent=rows.length?'입력 내용이 이 PC에 자동 저장됩니다. 출력 완료된 줄은 회색으로 표시되고 수정할 수 없습니다.':'';
 }
-function ensureBlank(){const last=tb.rows[tb.rows.length-1];if(!last||[...last.querySelectorAll('input')].some(i=>i.value))addRow()}
+function ensureBlank(){const last=tb.rows[tb.rows.length-1];if(!last||!isEmpty(last))addRow()}
+function caretFmt(t,f){const n=t.value.slice(0,t.selectionStart).replace(/\D/g,'').length;t.value=f(t.value);let i=0,c=0;while(i<t.value.length&&c<n){if(/\d/.test(t.value[i]))c++;i++}t.setSelectionRange(i,i)}
 tb.addEventListener('input',e=>{
  const t=e.target;
- if(t.classList.contains('tel')){const n=t.value.slice(0,t.selectionStart).replace(/\D/g,'').length;t.value=fmt(t.value);let i=0,c=0;while(i<t.value.length&&c<n){if(/\d/.test(t.value[i]))c++;i++}t.setSelectionRange(i,i)}
- if(t.classList.contains('amt')){const n=t.value.slice(0,t.selectionStart).replace(/\D/g,'').length;t.value=money(t.value);let i=0,c=0;while(i<t.value.length&&c<n){if(/\d/.test(t.value[i]))c++;i++}t.setSelectionRange(i,i)}
+ if(t.classList.contains('tel'))caretFmt(t,fmt);
+ if(t.classList.contains('amt'))caretFmt(t,money);
  if(t.classList.contains('cnt'))t.value=t.value.replace(/\D/g,'');
- ensureBlank();update();
+ ensureBlank();$('msg').textContent='';update();
 });
-tb.addEventListener('click',e=>{const b=e.target.closest('td.x button');if(!b)return;b.closest('tr').remove();ensureBlank();update()});
+tb.addEventListener('change',e=>{if(e.target.classList.contains('sel'))update()});
+$('all').addEventListener('change',e=>{[...tb.rows].forEach(tr=>{if(!isEmpty(tr))q(tr,'sel').checked=e.target.checked});update()});
+tb.addEventListener('click',e=>{const b=e.target.closest('td.x button');if(!b)return;const tr=b.closest('tr');if(tr.dataset.sn&&!confirm('출력 완료된 고객입니다. 목록에서 지울까요?'))return;tr.remove();ensureBlank();update()});
 tb.addEventListener('keydown',e=>{
- if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();
- const td=e.target.closest('td'),tr=td.closest('tr'),cols=[...tr.querySelectorAll('input')],i=cols.indexOf(e.target);
- if(i<cols.length-1&&i!==2)cols[i+1].focus();
- else{const nx=tr.nextElementSibling||addRow();nx.querySelector('.nm').focus()}
+ if(e.key!=='Enter'||e.isComposing||e.target.type==='checkbox')return;e.preventDefault();
+ const tr=e.target.closest('tr'),cols=[...tr.querySelectorAll('input:not(.sel)')],i=cols.indexOf(e.target);
+ if(i<2)cols[i+1].focus();
+ else{const nx=tr.nextElementSibling||addRow();q(nx,'nm').focus()}
 });
-/* 붙여넣기: 엑셀(탭 구분) 여러 줄 */
-function parseLines(text,sep){
- return text.replace(/\r/g,'').split('\n').map(l=>splitLine(l,sep)).filter(c=>c.some(x=>x.trim()));
-}
+/* ── 불러오기: 열 자동 인식 ── */
 function splitLine(l,sep){
  if(sep==='\t')return l.split('\t');
- const out=[];let cur='',q=false;
- for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===sep){out.push(cur);cur=''}else cur+=ch}
+ const out=[];let cur='',qt=false;
+ for(let i=0;i<l.length;i++){const ch=l[i];if(qt){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++}else qt=false}else cur+=ch}else if(ch==='"')qt=true;else if(ch===sep){out.push(cur);cur=''}else cur+=ch}
  out.push(cur);return out;
 }
-function toRecords(lines){
- return lines.filter(c=>!/성명|이름|상호/.test(c[0]||'')).map(c=>({name:(c[0]||'').trim(),tel:(c[1]||'').trim(),amt:(c[2]||'').trim(),cnt:num(c[3]||'')||''}));
+function textToGrid(text){
+ text=text.replace(/^\uFEFF/,'').replace(/\r/g,'');
+ const sep=text.includes('\t')?'\t':',';
+ return text.split('\n').map(l=>splitLine(l,sep).map(c=>c.trim())).filter(r=>r.some(Boolean));
+}
+const H={
+ name:[/^(성명|이름|고객명|고객|주문자명?|수령인명?|받는\s?분|구매자명?|상호명?|성명\s?\(상호\)|name)$/i,/(성명|이름|고객|주문자|수령인|받는|구매자|상호)/],
+ tel:[/^(연락처|전화번호|휴대폰번호?|핸드폰번호?|휴대전화|전화|phone|tel)$/i,/(연락처|전화|휴대|핸드폰|폰)/],
+ amt:[/^(결제금액|결제액|합계금액|총결제금액|총금액|주문금액|금액|매출액?|amount|price)$/i,/(결제|합계|총액|주문금액|금액|매출)/],
+ cnt:[/^(장수|매수|응모권\s?장수|응모권)$/,/(장수|매수)/],
+};
+const isTel=v=>/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(v.replace(/\s/g,''))||/^1[568]\d{2}-?\d{4}$/.test(v);
+const isAmt=v=>/^[₩\\]?\s?[\d,]+(\.\d+)?\s?원?$/.test(v)&&num(v)>=1000;
+function headerMap(row){
+ const m={},used=new Set();
+ for(const pass of [0,1])for(const k of ['tel','amt','cnt','name']){
+  if(m[k]!=null)continue;
+  const i=row.findIndex((c,j)=>!used.has(j)&&H[k][pass].test(c.replace(/\s+/g,' ').trim())&&!(k==='amt'&&/할인|배달비|배송비|포인트|쿠폰/.test(c))&&!(k==='tel'&&/주문번호/.test(c)));
+  if(i>=0){m[k]=i;used.add(i)}
+ }
+ return (m.name!=null)+(m.tel!=null)+(m.amt!=null)>=2?m:null;
+}
+function guessMap(rows){ /* 제목이 없을 때: 내용으로 열 추정 */
+ const n=Math.max(...rows.map(r=>r.length)),score=Array.from({length:n},()=>({tel:0,amt:0,name:0,small:0}));
+ for(const r of rows.slice(0,50))r.forEach((c,j)=>{
+  if(!c)return;if(isTel(c))score[j].tel++;else if(isAmt(c))score[j].amt++;
+  else if(/^\d{1,3}$/.test(c))score[j].small++;
+  else if(/[가-힣A-Za-z]/.test(c)&&c.length<=40)score[j].name++;
+ });
+ const pick=(k,ex)=>{let b=-1,bv=0;score.forEach((s,j)=>{if(!ex.includes(j)&&s[k]>bv){bv=s[k];b=j}});return b};
+ const tel=pick('tel',[]),amt=pick('amt',[tel]),name=pick('name',[tel,amt]);
+ const m={};if(name>=0)m.name=name;if(tel>=0)m.tel=tel;if(amt>=0)m.amt=amt;
+ const cnt=pick('small',[tel,amt,name]);if(cnt>=0&&cnt>Math.max(name,tel,amt))m.cnt=cnt;
+ if(m.name==null&&m.tel==null)return {name:0,tel:1,amt:2,cnt:3};
+ return m;
+}
+function gridToRecords(grid){
+ if(!grid.length)return {recs:[],map:null};
+ let hi=-1,map=null;
+ for(let i=0;i<Math.min(10,grid.length);i++){const m=headerMap(grid[i]);if(m){hi=i;map=m;break}}
+ const body=grid.slice(hi+1);
+ if(!map)map=guessMap(body);
+ const g=(r,k)=>map[k]!=null?(r[map[k]]||''):'';
+ const recs=body.map(r=>({name:g(r,'name'),tel:g(r,'tel'),amt:g(r,'amt'),cnt:num(g(r,'cnt'))||''}))
+  .filter(r=>(r.name||r.tel)&&!/^(합계|총계|소계|total)/i.test(r.name));
+ return {recs,map,header:hi>=0?grid[hi]:null};
 }
 function insertRecords(recs,startTr){
- let tr=startTr;
+ let prev=null,tr=startTr&&isEmpty(startTr)?startTr:null;
+ if(!tr){const empties=[...tb.rows].filter(isEmpty);tr=empties[0]||null}
  for(const r of recs){
-  if(!tr){tr=addRow(r)}else{const q=c=>tr.querySelector('.'+c);q('nm').value=r.name;q('tel').value=r.tel?fmt(r.tel):'';q('amt').value=r.amt?money(r.amt):'';q('cnt').value=r.cnt||''}
-  tr=tr.nextElementSibling;
+  if(tr&&isEmpty(tr)){fill(tr,r);prev=tr;tr=tr.nextElementSibling}
+  else{prev=addRow(r,prev||tb.rows[tb.rows.length-1]);tr=prev.nextElementSibling}
  }
  ensureBlank();update();
 }
+function report(n,res){
+ const lab={name:'성명',tel:'연락처',amt:'결제금액',cnt:'장수'},m=res.map;
+ const how=res.header?Object.keys(lab).filter(k=>m[k]!=null).map(k=>lab[k]+'='+(res.header[m[k]]||'')).join(', '):'열 내용으로 자동 판단';
+ info(n+'명을 불러왔습니다. ('+how+')');
+}
+function info(t){const m=$('msg');m.style.color='#1d6b3a';m.textContent=t}
+function err(t){const m=$('msg');m.style.color='';m.textContent=t}
 tb.addEventListener('paste',e=>{
+ if(e.target.type==='checkbox')return;
  const text=(e.clipboardData||window.clipboardData).getData('text');
  if(!/[\t\n]/.test(text.trim()))return;
  e.preventDefault();resetBuf();
- const lines=parseLines(text,text.includes('\t')?'\t':',');
- insertRecords(toRecords(lines),e.target.closest('tr'));
+ const res=gridToRecords(textToGrid(text));insertRecords(res.recs,e.target.closest('tr'));report(res.recs.length,res);
 });
 $('csv').addEventListener('change',async e=>{
- const f=e.target.files[0];if(!f)return;
- const buf=await f.arrayBuffer();let text;
- try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){text=new TextDecoder('euc-kr').decode(buf)}
- text=text.replace(/^\uFEFF/,'');
- const recs=toRecords(parseLines(text,text.includes('\t')&&!text.includes(',')?'\t':','));
- let start=[...tb.rows].find(tr=>![...tr.querySelectorAll('input')].some(i=>i.value));
- insertRecords(recs,start);e.target.value='';
- $('msg').style.color='#1d6b3a';$('msg').textContent=recs.length+'명을 불러왔습니다.';setTimeout(()=>$('msg').style.color='',3000);
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ try{
+  const buf=await f.arrayBuffer();let grid;
+  if(/\.xlsx$/i.test(f.name)||new Uint8Array(buf.slice(0,2)).join()==='80,75')grid=await readXlsx(buf);
+  else if(/\.xls$/i.test(f.name))return err('옛 엑셀 형식(.xls)은 열 수 없습니다. 엑셀에서 "다른 이름으로 저장 → .xlsx"로 저장해 주세요.');
+  else{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(_){t=new TextDecoder('euc-kr').decode(buf)}grid=textToGrid(t)}
+  const res=gridToRecords(grid);
+  if(!res.recs.length)return err('불러올 고객을 찾지 못했습니다. 파일의 열 제목을 확인해 주세요.');
+  insertRecords(res.recs);report(res.recs.length,res);
+ }catch(x){console.error(x);err('파일을 읽지 못했습니다. 엑셀에서 내용을 복사해 붙여넣어 주세요.')}
 });
+/* .xlsx 읽기 (첫 번째 시트) */
+async function readXlsx(buf){
+ const u8=new Uint8Array(buf),dv=new DataView(buf);
+ let eo=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-66000);i--)if(dv.getUint32(i,true)===0x06054b50){eo=i;break}
+ if(eo<0)throw Error('zip');
+ const cnt=dv.getUint16(eo+10,true);let p=dv.getUint32(eo+16,true);const files={};
+ for(let i=0;i<cnt;i++){
+  const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));files[name]={m,cs,lo};p+=46+nl+xl+cl;
+ }
+ async function get(n){
+  const f=files[n];if(!f)return null;
+  const s=f.lo+30+dv.getUint16(f.lo+26,true)+dv.getUint16(f.lo+28,true),raw=u8.subarray(s,s+f.cs);
+  if(f.m===0)return new TextDecoder().decode(raw);
+  const ds=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return await new Response(ds).text();
+ }
+ const X=t=>new DOMParser().parseFromString(t,'application/xml');
+ let sheet='xl/worksheets/sheet1.xml';
+ try{
+  const wb=X(await get('xl/workbook.xml')),first=wb.getElementsByTagName('sheet')[0];
+  const rid=first.getAttribute('r:id')||first.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+  const rel=[...X(await get('xl/_rels/workbook.xml.rels')).getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===rid);
+  if(rel){let t=rel.getAttribute('Target');t=t.startsWith('/')?t.slice(1):'xl/'+t;if(files[t])sheet=t}
+ }catch(_){}
+ const ssT=await get('xl/sharedStrings.xml'),ss=ssT?[...X(ssT).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+ const doc=X(await get(sheet)),grid=[];
+ const col=ref=>{let n=0;for(const ch of ref.replace(/\d+/g,''))n=n*26+ch.charCodeAt(0)-64;return n-1};
+ for(const row of doc.getElementsByTagName('row')){
+  const r=[];
+  for(const c of row.getElementsByTagName('c')){
+   const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];let val='';
+   if(t==='s'&&v)val=ss[+v.textContent]??'';
+   else if(t==='inlineStr')val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');
+   else if(v)val=v.textContent;
+   if(/^\d{9,10}$/.test(val)&&/^1[0-9]/.test(val))val='0'+val; /* 엑셀이 지운 앞자리 0 복원 */
+   r[col(c.getAttribute('r')||'A')]=String(val).trim();
+  }
+  grid.push(Array.from(r,x=>x??''));
+ }
+ return grid.filter(r=>r.some(Boolean));
+}
 $('tpl').onclick=()=>{
  const csv='\uFEFF성명,연락처,결제금액,장수(비우면 자동)\r\n홍길동,010-1234-5678,600000,\r\n';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='응모권_고객목록_양식.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
-$('add').onclick=()=>addRow({},true);
-$('clear').onclick=()=>{if(!tb.querySelector('input:not([value=""])')&&![...tb.querySelectorAll('input')].some(i=>i.value))return;if(!confirm('입력한 목록을 모두 지울까요?'))return;tb.replaceChildren();addRow({},true);update()};
+$('add').onclick=()=>{const tr=addRow();q(tr,'nm').focus();update()};
+$('clear').onclick=()=>{if([...tb.rows].every(isEmpty))return;if(!confirm('입력한 목록을 모두 지울까요?'))return;tb.replaceChildren();addRow();$('all').checked=false;update();q(tb.rows[0],'nm').focus()};
+$('clearDone').onclick=()=>{const d=[...tb.rows].filter(tr=>tr.dataset.sn);if(!d.length)return info('출력 완료된 줄이 없습니다.');if(!confirm('출력 완료된 '+d.length+'줄을 지울까요?'))return;d.forEach(tr=>tr.remove());ensureBlank();update()};
 $('date').addEventListener('change',update);
-addEventListener('beforeunload',e=>{save();if([...tb.querySelectorAll('input')].some(i=>i.value)){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{save();if(![...tb.rows].every(isEmpty)){e.preventDefault();e.returnValue=''}});
+/* ── 일련번호 ── */
+const dKey=()=>($('date').value||today()).replace(/-/g,'');
+function nextSerial(d){return store.get('raffle-serial-'+d,0)+1}
 /* ── 응모권 생성 ── */
-function tickets(){const out=[];for(const tr of tb.rows){const r=rowData(tr);if(r.name&&r.cnt>0)for(let i=0;i<r.cnt;i++)out.push(r)}return out}
 function ticketEl(r){
  const t=document.createElement('div');t.className='tk';if(!r){t.classList.add('empty');return t}
- const [y,m,d]=($('date').value||today()).split('-');
+ const [y,m,d]=r.date.split('-');
  const span=(c,txt,left)=>{const s=document.createElement('div');s.className=c;s.textContent=txt;if(left)s.style.left=left;t.append(s);return s};
  span('d',y.slice(2),'29.6mm');span('d',String(+m),'37.25mm');span('d',String(+d),'45.45mm');
- fitText(span('nm',r.name),r.name,6.3,71);fitText(span('tel',r.tel),r.tel,5.6,71);t.insertAdjacentHTML('beforeend',CK);return t;
+ fitText(span('nm',r.name),r.name,6.3,71);fitText(span('tel',r.tel),r.tel,5.6,71);
+ if(r.serial)span('sn','No. '+r.serial);
+ t.insertAdjacentHTML('beforeend',CK);return t;
 }
 const MCTX=document.createElement('canvas').getContext('2d');
-function fitText(el,txt,base,max){ /* mm 단위: 글자 폭이 칸을 넘으면 글자 크기를 줄임 */
+function fitText(el,txt,base,max){
  MCTX.font='700 100px "Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif';
- const w=MCTX.measureText(txt).width/100*1.02; /* 글자크기 1mm일 때 폭(mm) */
+ const w=MCTX.measureText(txt).width/100*1.02;
  el.style.fontSize=Math.max(2.6,Math.min(base,max/w))+'mm';
 }
-function fit(){}
 function pages(list,limit){
  const ps=[];for(let i=0;i<list.length&&(!limit||ps.length<limit);i+=PER){
   const p=document.createElement('div');p.className='page';
   for(let k=0;k<PER;k++)p.append(ticketEl(list[i+k]));ps.push(p);
  }return ps;
 }
+/* 새로 인쇄할 목록: 일련번호는 임시로 매기고, '출력 완료'를 누르면 확정 */
+function newJob(){
+ const d=dKey(),date=$('date').value||today();let s=nextSerial(d);const list=[],plan=[];
+ for(const tr of tb.rows){const r=rowData(tr);if(r.sn||!r.name||!(r.cnt>0))continue;
+  const sn={d:d.slice(4),date,s,n:r.cnt};plan.push([tr,sn]);
+  snList(sn).forEach(x=>list.push({name:r.name,tel:r.tel,date,serial:x}));s+=r.cnt}
+ return {list,plan,last:s-1,d};
+}
+function reJob(rows){
+ const list=[];
+ for(const tr of rows){const r=rowData(tr);if(!r.name)continue;
+  if(r.sn)snList(r.sn).forEach(x=>list.push({name:r.name,tel:r.tel,date:r.sn.date,serial:x}));
+  else for(let k=0;k<r.cnt;k++)list.push({name:r.name,tel:r.tel,date:$('date').value||today(),serial:''});
+ }
+ return list;
+}
 function preview(){
- const list=tickets(),pv=$('pv');
- const ps=pages(list.length?list:[{name:'홍길동',tel:'010-1234-5678'}],1);
- pv.style.transform='none';pv.replaceChildren(...ps);fit(pv);
+ const job=newJob(),list=job.list,pv=$('pv');
+ const ps=pages(list.length?list:[{name:'홍길동',tel:'010-1234-5678',date:$('date').value||today(),serial:dKey().slice(4)+'-0001'}],1);
+ pv.style.transform='none';pv.replaceChildren(...ps);
  const z=($('stage').clientWidth-24)/ps[0].offsetWidth;
  pv.style.transform='scale('+z+')';pv.style.height=ps[0].offsetHeight*z+'px';
- $('pvInfo').textContent=list.length?'(1/'+Math.ceil(list.length/PER)+'쪽)':'(예시)';
+ $('pvInfo').textContent=list.length?'(새로 인쇄할 1/'+Math.ceil(list.length/PER)+'쪽)':'(예시)';
 }
-$('go').onclick=()=>{
- const rows=[...tb.rows].map(rowData).filter(r=>r.name||r.tel||r.amt||r.manual);
- const noTel=rows.findIndex(r=>r.name&&r.tel.replace(/\D/g,'').length<8);
- const noName=rows.findIndex(r=>!r.name);
- const zero=rows.findIndex(r=>r.name&&!r.cnt);
- const m=$('msg');m.style.color='';
- if(!rows.length)return m.textContent='고객을 입력해 주세요.';
- if(noName>=0)return m.textContent=(noName+1)+'번 줄에 성명이 없습니다.';
- if(noTel>=0)return m.textContent=(noTel+1)+'번 줄 연락처를 확인해 주세요.';
- if(zero>=0)return m.textContent=(zero+1)+'번 줄은 장수가 0장입니다. 금액('+unit().toLocaleString('ko-KR')+'원 이상)이나 장수를 확인해 주세요.';
- const list=tickets(),pr=$('print');pr.replaceChildren(...pages(list));fit(pr);
+let pending=null;
+function doPrint(list,remember){
+ $('print').replaceChildren(...pages(list));
+ if(remember){const last=list.map(r=>({name:r.name,tel:r.tel,date:r.date,serial:r.serial}));store.set(LKEY,last);showLast()}
  window.print();
+}
+function showLast(){const l=store.get(LKEY,[]);$('lastInfo').textContent=l.length?'지난 새 고객 인쇄: '+l.length+'매, '+(l.length>PER?'1~'+Math.ceil(l.length/PER)+'쪽':'1쪽'):'아직 인쇄 기록이 없습니다.'}
+$('go').onclick=()=>{
+ const rows=[...tb.rows].map(rowData).map((r,i)=>({...r,i})).filter(r=>!r.sn&&(r.name||r.tel||r.amt||r.manual));
+ const bad=(f,m)=>{const r=rows.find(f);if(r){err((r.i+1)+'번 줄'+m);q(r.tr,'nm').focus();return true}};
+ if(!rows.length)return err([...tb.rows].some(tr=>tr.dataset.sn)?'새로 인쇄할 고객이 없습니다. 모두 출력 완료되었습니다.':'고객을 입력해 주세요.');
+ if(bad(r=>!r.name,'에 성명이 없습니다.'))return;
+ if(bad(r=>r.tel.replace(/\D/g,'').length<8,' 연락처를 확인해 주세요.'))return;
+ if(bad(r=>!r.cnt,'은 장수가 0장입니다. 금액(3만 원 이상)이나 장수를 확인해 주세요.'))return;
+ const job=newJob();pending=job;$('msg').textContent='';
+ doPrint(job.list,true);
+ $('askText').textContent=job.list.length+'매('+job.plan.length+'명) 인쇄가 잘 되었나요?';$('ask').style.display='block';
 };
+$('askYes').onclick=()=>{
+ if(!pending)return;
+ for(const [tr,sn] of pending.plan){tr.dataset.sn=JSON.stringify(sn);q(tr,'sel').checked=false;paintStatus(tr)}
+ store.set('raffle-serial-'+pending.d,Math.max(pending.last,store.get('raffle-serial-'+pending.d,0)));
+ info(pending.plan.length+'명을 출력 완료로 표시했습니다.');pending=null;$('ask').style.display='none';update();
+};
+$('askNo').onclick=()=>{pending=null;$('ask').style.display='none';info('출력 완료로 표시하지 않았습니다. 다시 인쇄할 수 있습니다.')};
+$('reSel').onclick=()=>{
+ const s=selected().filter(tr=>!isEmpty(tr));if(!s.length)return err('다시 인쇄할 고객을 표 왼쪽 칸에서 선택해 주세요.');
+ const list=reJob(s);if(!list.length)return err('선택한 고객의 장수가 0장입니다.');
+ $('ask').style.display='none';pending=null;$('msg').textContent='';doPrint(list);
+};
+$('rePg').onclick=()=>{
+ const last=store.get(LKEY,[]),tot=Math.ceil(last.length/PER);if(!last.length)return err('지난 인쇄 기록이 없습니다.');
+ const want=new Set();
+ for(const part of $('rePages').value.split(/[,\s]+/).filter(Boolean)){
+  const m=/^(\d+)(?:[-~](\d+))?$/.exec(part);if(!m)return err('쪽 번호는 "3" 또는 "5-6"처럼 적어 주세요.');
+  for(let p=+m[1];p<=+(m[2]||m[1]);p++){if(p<1||p>tot)return err('지난 인쇄는 1~'+tot+'쪽입니다.');want.add(p)}
+ }
+ if(!want.size)return err('다시 인쇄할 쪽 번호를 적어 주세요.');
+ const ps=[...want].sort((a,b)=>a-b);$('print').replaceChildren(...ps.flatMap(p=>pages(last.slice((p-1)*PER,p*PER))));
+ $('msg').textContent='';window.print();
+};
+$('rePages').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('rePg').click()}});
 /* ── 성명 칸: 영문 자판 입력을 두벌식 한글로 조합 ── */
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',
  JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'],
@@ -292,7 +472,7 @@ function resetBuf(){buf=[];bText='';bEl=null}
 function bufValid(el){const a=el.selectionStart,b=el.selectionEnd;return bEl===el&&buf.length&&a===b&&a===bStart+bText.length&&el.value.slice(bStart,a)===bText}
 function draw(el){const t=assemble(buf);el.setRangeText(t,bStart,bStart+bText.length,'end');bText=t;if(!buf.length)resetBuf();el.dispatchEvent(new Event('input',{bubbles:true}))}
 document.addEventListener('keydown',e=>{
- const el=e.target;if(!koMode||!el.classList||!el.classList.contains('ko'))return;
+ const el=e.target;if(!koMode||!el.classList||!el.classList.contains('ko')||el.readOnly)return;
  if(e.isComposing||e.keyCode===229){resetBuf();return}
  if(e.ctrlKey||e.altKey||e.metaKey)return;
  const m=/^Key([A-Z])$/.exec(e.code);
@@ -308,10 +488,14 @@ document.addEventListener('keydown',e=>{
 for(const ev of['mousedown','focusin','compositionstart'])document.addEventListener(ev,resetBuf);
 function setMode(ko){koMode=ko;resetBuf();$('modeKo').setAttribute('aria-pressed',ko);$('modeEn').setAttribute('aria-pressed',!ko)}
 $('modeKo').onclick=()=>setMode(true);$('modeEn').onclick=()=>setMode(false);
-let restored=[];try{restored=JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){}
-for(const r of restored){const tr=addRow();tr.querySelectorAll('input').forEach((i,k)=>i.value=r[k]||'')}
-ensureBlank();update();tb.querySelector('.nm').focus();
-if(restored.length){$('msg').style.color='#1d6b3a';$('msg').textContent='이전에 입력한 '+restored.length+'줄을 불러왔습니다.'}
+
+
+
+
+let restored=store.get(RKEY,[]);
+for(const r of restored){if(Array.isArray(r))addRow({name:r[0],tel:r[1],amt:r[2],cnt:r[3]});else addRow(r)}
+ensureBlank();showLast();update();q(tb.rows[0],'nm').focus();
+if(restored.length)info('이전에 입력한 '+restored.length+'줄을 불러왔습니다.');
 addEventListener('resize',preview);
 </script>
 </body>
