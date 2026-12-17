@@ -77,6 +77,10 @@ tr.done td input:not([type=checkbox]){background:#f1f3f5;color:#5b6670;border-co
 #ask{display:none;margin:10px 0 0;padding:12px 14px;background:#eef7f0;border:2px solid #1d6b3a;border-radius:8px}
 #ask p{margin:0 0 8px;font-weight:700}#ask .reline button:first-child{background:#1d6b3a;border-color:#1d6b3a;color:#fff}
 .sub{font-size:13px;color:#5b6670}
+.pvh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 10px}
+.pvnav{display:flex;align-items:center;gap:6px}.pvnav span{min-width:64px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.pvnav button{min-height:40px;width:44px;padding:0;justify-content:center;font-size:26px;line-height:1}
+.pvnav button:disabled{opacity:.35;cursor:default}
 </style>
 </head>
 <body>
@@ -123,7 +127,7 @@ tr.done td input:not([type=checkbox]){background:#f1f3f5;color:#5b6670;border-co
 <div class="reline" style="margin-top:10px"><input id="rePages" placeholder="지난 인쇄의 쪽 번호 (예: 3, 5-6)" aria-label="다시 인쇄할 쪽 번호"><button type="button" id="rePg">쪽 인쇄</button></div>
 <p class="sub" id="lastInfo" style="margin:6px 0 0"></p>
 </div>
-<h2 style="margin-top:18px">미리보기 <span id="pvInfo" style="font-size:14px;color:#3f4950;font-weight:400"></span></h2>
+<div class="pvh"><h2 style="margin:0">미리보기 <span id="pvInfo" style="font-size:14px;color:#3f4950;font-weight:400"></span></h2><div class="pvnav"><button type="button" id="pvPrev" aria-label="이전 쪽">‹</button><span id="pvNum">1 / 1</span><button type="button" id="pvNext" aria-label="다음 쪽">›</button></div></div>
 <div id="stage"><div id="pv"></div></div>
 <p class="note">인쇄 창에서 용지 A4, 여백 없음, 배율 100%(실제 크기)로 인쇄한 뒤 점선을 따라 자르세요. '동의함'은 자동 체크되고, 오른쪽 아래에 일련번호가 찍힙니다. 입력한 고객 목록은 이 PC 브라우저에만 저장되고 외부로 전송되지 않습니다.</p>
 </aside>
@@ -391,21 +395,27 @@ function reJob(rows){
  }
  return list;
 }
+let pvPage=0;
 function preview(){
- const job=newJob(),list=job.list,pv=$('pv');
- const ps=pages(list.length?list:[{name:'홍길동',tel:'010-1234-5678',date:$('date').value||today(),serial:dKey().slice(4)+'-0001'}],1);
+ let list=newJob().list,kind='새로 인쇄할';
+ if(!list.length){list=store.get(LKEY,[]);kind='지난 인쇄'}
+ if(!list.length){list=[{name:'홍길동',tel:'010-1234-5678',date:$('date').value||today(),serial:dKey().slice(4)+'-0001'}];kind='예시'}
+ const tot=Math.ceil(list.length/PER);pvPage=Math.min(Math.max(0,pvPage),tot-1);
+ const pv=$('pv'),ps=pages(list.slice(pvPage*PER,pvPage*PER+PER),1);
+ $('pvNum').textContent=(pvPage+1)+' / '+tot;$('pvPrev').disabled=pvPage<=0;$('pvNext').disabled=pvPage>=tot-1;
  pv.style.transform='none';pv.replaceChildren(...ps);
  const z=($('stage').clientWidth-24)/ps[0].offsetWidth;
  pv.style.transform='scale('+z+')';pv.style.height=ps[0].offsetHeight*z+'px';
- $('pvInfo').textContent=list.length?'(새로 인쇄할 1/'+Math.ceil(list.length/PER)+'쪽)':'(예시)';
+ $('pvInfo').textContent='('+kind+')';
 }
+$('pvPrev').onclick=()=>{pvPage--;preview()};$('pvNext').onclick=()=>{pvPage++;preview()};
 let pending=null;
 function doPrint(list,remember){
  $('print').replaceChildren(...pages(list));
  if(remember){const last=list.map(r=>({name:r.name,tel:r.tel,date:r.date,serial:r.serial}));store.set(LKEY,last);showLast()}
  window.print();
 }
-function showLast(){const l=store.get(LKEY,[]);$('lastInfo').textContent=l.length?'지난 새 고객 인쇄: '+l.length+'매, '+(l.length>PER?'1~'+Math.ceil(l.length/PER)+'쪽':'1쪽'):'아직 인쇄 기록이 없습니다.'}
+function showLast(){if(typeof pvPage!=='undefined')preview();const l=store.get(LKEY,[]);$('lastInfo').textContent=l.length?'지난 새 고객 인쇄: '+l.length+'매, '+(l.length>PER?'1~'+Math.ceil(l.length/PER)+'쪽':'1쪽'):'아직 인쇄 기록이 없습니다.'}
 $('go').onclick=()=>{
  const rows=[...tb.rows].map(rowData).map((r,i)=>({...r,i})).filter(r=>!r.sn&&(r.name||r.tel||r.amt||r.manual));
  const bad=(f,m)=>{const r=rows.find(f);if(r){err((r.i+1)+'번 줄'+m);q(r.tr,'nm').focus();return true}};
