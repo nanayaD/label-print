@@ -86,13 +86,6 @@ tr.done td input{background:#f1f3f5;color:#56616b;border-color:#dde2e6}
 #msg,.msgbox{display:none;margin:12px 0 0;padding:12px 16px;border-radius:8px;font-weight:700;font-size:18px;background:var(--red-bg);color:var(--red)}
 #msg.show,.msgbox.show{display:block}#msg.ok,.msgbox.ok{background:var(--green-bg);color:var(--green)}
 .msgbox.show{margin:0 0 14px}
-#ask{display:none;margin:14px 0 0;padding:18px;background:var(--amber-bg);border:3px solid #e0a800;border-radius:12px}
-#ask.show{display:block}
-#ask p{margin:0 0 12px;font-size:21px;font-weight:800}
-#ask .sub{font-size:16px;font-weight:400;color:var(--sub);margin:10px 0 0}
-#ask .two{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
-#askYes{background:var(--green);border-color:var(--green);color:#fff;font-size:20px;min-height:60px}
-#askNo{font-size:18px;min-height:60px}
 details.re{margin-top:16px;border-top:1px solid #e1e6ea;padding-top:12px}
 details.re summary{cursor:pointer;font-weight:700;font-size:17px;color:var(--sub);padding:6px 0}
 details.re p{font-size:16px;color:var(--sub);margin:8px 0}
@@ -115,6 +108,22 @@ details.re p{font-size:16px;color:var(--sub);margin:8px 0}
  .page{break-after:page}.page:last-child{break-after:auto}
 }
 td.ckb{width:30px;text-align:center}td.ckb input{width:20px;height:20px;padding:0}
+dialog#pop{border:0;padding:0;border-radius:16px;width:min(520px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(10,20,30,.35);color:var(--ink)}
+dialog#pop::backdrop{background:rgba(15,24,33,.55)}
+dialog#pop[open]{animation:popin .16s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.pop-in{padding:30px 30px 24px;text-align:center}
+.pop-ic{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;background:#e9f0fa;color:var(--blue)}
+.pop-ic.danger{background:var(--red-bg);color:var(--red)}.pop-ic.good{background:var(--green-bg);color:var(--green)}
+#popT{margin:0 0 10px;font-size:25px;line-height:1.35;letter-spacing:-.3px}
+#popM{margin:0;font-size:18px;color:var(--sub)}
+.pop-btn{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;padding:0 30px 30px}
+.pop-btn button{min-height:62px;font-size:20px}
+.pop-btn .one{grid-column:1/-1}
+#popOk.good{background:var(--green);border-color:var(--green);color:#fff}
+#popOk.danger{background:var(--red);border-color:var(--red);color:#fff}
+#popOk.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+@media print{dialog#pop{display:none}}
 </style>
 </head>
 <body>
@@ -154,7 +163,6 @@ td.ckb{width:30px;text-align:center}td.ckb input{width:20px;height:20px;padding:
 <div class="meta"><span>발행일 <b id="dateText"></b></span><button type="button" id="dateBtn">날짜 바꾸기</button><input type="date" id="date" aria-label="발행일"></div>
 <button id="go" type="button" class="primary">🖨 응모권 인쇄하기</button>
 <p class="hint">인쇄 창에서 <b>여백: 없음</b>, <b>배율: 100%</b>로 맞춘 뒤 인쇄하고, 점선을 따라 자르세요.</p>
-<div id="ask" role="status"><p id="askText">종이가 모두 잘 나왔나요?</p><div class="two"><button type="button" id="askYes">네, 잘 나왔어요</button><button type="button" id="askNo">아니요</button></div><p class="sub">'네'를 누르면 이 고객들은 '출력됨'으로 표시되고, 다음에는 새 고객만 인쇄됩니다.</p></div>
 <p id="msg" role="alert"></p>
 <div class="pvh" style="margin-top:20px"><h3>미리보기 <span id="pvInfo" class="sub" style="font-weight:400"></span></h3><div class="pvnav"><button type="button" id="pvPrev" aria-label="이전 쪽">‹</button><span id="pvNum">1 / 1</span><button type="button" id="pvNext" aria-label="다음 쪽">›</button></div></div>
 <div id="stage"><div id="pv"></div></div>
@@ -169,6 +177,7 @@ td.ckb{width:30px;text-align:center}td.ckb input{width:20px;height:20px;padding:
 </div>
 </main>
 <div id="print"></div>
+<dialog id="pop" aria-labelledby="popT" aria-describedby="popM"><div class="pop-in"><div class="pop-ic" id="popI">?</div><h2 id="popT"></h2><p id="popM"></p></div><div class="pop-btn"><button type="button" id="popNo">아니요</button><button type="button" id="popOk">네</button></div></dialog>
 <script>
 const $=id=>document.getElementById(id),UNIT=30000,PER=6,RKEY='raffle-bulk-rows',LKEY='raffle-bulk-last';
 const CK='<svg class="ck" viewBox="0 0 10 10"><path d="M1.6 5.2 4.1 7.8 8.8 1.6" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -185,6 +194,17 @@ function fmt(v){
 const money=v=>{const n=String(v).replace(/[^\d.]/g,'').split('.')[0];return n?Number(n).toLocaleString('ko-KR'):''};
 const num=v=>Number(String(v).replace(/[^\d.]/g,'').split('.')[0])||0;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+/* ── 화면 안 팝업 ── */
+function popup({title,text='',ok='네',no='아니요',tone='blue',icon='?'}){
+ const d=$('pop');$('popT').textContent=title;$('popM').textContent=text;$('popM').hidden=!text;
+ $('popI').textContent=icon;$('popI').className='pop-ic '+tone;
+ $('popOk').textContent=ok;$('popOk').className=tone;$('popNo').hidden=!no;$('popNo').textContent=no||'';$('popOk').classList.toggle('one',!no);
+ return new Promise(res=>{
+  const done=v=>{d.close();$('popOk').onclick=$('popNo').onclick=d.oncancel=null;res(v)};
+  $('popOk').onclick=()=>done(true);$('popNo').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};
+  d.showModal();(tone==='danger'&&no?$('popNo'):$('popOk')).focus();
+ });
+}
 /* ── 행 관리 ── */
 const tb=$('rows');
 function addRow(d={},after){
@@ -240,8 +260,8 @@ tb.addEventListener('input',e=>{
  if(t.classList.contains('cnt'))t.value=t.value.replace(/\D/g,'');
  ensureBlank();hideMsg();update();
 });
-tb.addEventListener('click',e=>{const ag=e.target.closest('.again');if(ag){const list=reJob([ag.closest('tr')]);if(list.length){closeAsk();hideMsg();doPrint(list)}return}
- const b=e.target.closest('td.x button');if(!b)return;const tr=b.closest('tr');if(tr.dataset.sn&&!confirm('출력 완료된 고객입니다. 목록에서 지울까요?'))return;tr.remove();ensureBlank();update()});
+tb.addEventListener('click',async e=>{const ag=e.target.closest('.again');if(ag){const list=reJob([ag.closest('tr')]);if(list.length){hideMsg();doPrint(list)}return}
+ const b=e.target.closest('td.x button');if(!b)return;const tr=b.closest('tr');if(!isEmpty(tr)&&!await popup({title:(q(tr,'nm').value.trim()||'이 줄')+' 고객을 지울까요?',text:tr.dataset.sn?'이미 인쇄가 끝난 고객입니다. 지우면 다시 인쇄할 수 없습니다.':'',ok:'지우기',no:'그대로 두기',tone:'danger',icon:'!'}))return;tr.remove();ensureBlank();update()});
 tb.addEventListener('keydown',e=>{
  if(e.key!=='Enter'||e.isComposing||e.target.tagName!=='INPUT')return;e.preventDefault();
  const tr=e.target.closest('tr'),cols=[...tr.querySelectorAll('input')],i=cols.indexOf(e.target);
@@ -384,8 +404,8 @@ $('tpl').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='응모권_고객목록_양식.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('add').onclick=()=>{const tr=addRow();q(tr,'nm').focus();update()};
-$('clear').onclick=()=>{if([...tb.rows].every(isEmpty))return;if(!confirm('입력한 목록을 모두 지울까요?'))return;tb.replaceChildren();addRow();update();q(tb.rows[0],'nm').focus()};
-$('clearDone').onclick=()=>{const d=[...tb.rows].filter(tr=>tr.dataset.sn);if(!d.length)return info('출력 완료된 줄이 없습니다.');if(!confirm('출력 완료된 '+d.length+'줄을 지울까요?'))return;d.forEach(tr=>tr.remove());ensureBlank();update()};
+$('clear').onclick=async()=>{const n=[...tb.rows].filter(tr=>!isEmpty(tr)).length;if(!n)return;if(!await popup({title:'고객 '+n+'명을 모두 지울까요?',text:'지운 목록은 되살릴 수 없습니다.',ok:'모두 지우기',no:'그대로 두기',tone:'danger',icon:'!'}))return;tb.replaceChildren();addRow();update();q(tb.rows[0],'nm').focus()};
+$('clearDone').onclick=async()=>{const d=[...tb.rows].filter(tr=>tr.dataset.sn);if(!d.length)return info('출력 완료된 줄이 없습니다.');if(!await popup({title:'인쇄 끝난 '+d.length+'명을 지울까요?',text:'아직 인쇄하지 않은 고객은 그대로 남습니다.',ok:'지우기',no:'그대로 두기',tone:'danger',icon:'!'}))return;d.forEach(tr=>tr.remove());ensureBlank();update()};
 $('date').addEventListener('change',()=>{update();$('date').classList.remove('show');$('dateBtn').hidden=false});
 $('dateBtn').onclick=()=>{$('date').classList.add('show');$('dateBtn').hidden=true;$('date').focus();try{$('date').showPicker()}catch(_){}};
 addEventListener('beforeunload',e=>{save();if(![...tb.rows].every(isEmpty)){e.preventDefault();e.returnValue=''}});
@@ -444,7 +464,6 @@ function preview(){
  $('pvInfo').textContent=kind?'('+kind+')':'';
 }
 $('pvPrev').onclick=()=>{pvPage--;preview()};$('pvNext').onclick=()=>{pvPage++;preview()};
-let pending=null;
 function doPrint(list,remember){
  $('print').replaceChildren(...pages(list));
  if(remember){const last=list.map(r=>({name:r.name,tel:r.tel,date:r.date,serial:r.serial}));store.set(LKEY,last);showLast()}
@@ -458,18 +477,16 @@ $('go').onclick=()=>{
  if(bad(r=>!r.name,'에 성명이 없습니다.'))return;
  if(bad(r=>r.tel.replace(/\D/g,'').length<8,' 연락처를 확인해 주세요.'))return;
  if(bad(r=>!r.cnt,'은 장수가 0장입니다. 금액(3만 원 이상)이나 장수를 확인해 주세요.'))return;
- const job=newJob();pending=job;hideMsg();
+ const job=newJob();hideMsg();
  doPrint(job.list,true);
- $('askText').textContent='종이 '+Math.ceil(job.list.length/PER)+'장(응모권 '+job.list.length+'장)이 모두 잘 나왔나요?';$('ask').className='show';$('ask').scrollIntoView({block:'nearest',behavior:'smooth'});
+ setTimeout(async()=>{
+  const ok=await popup({title:'종이 '+Math.ceil(job.list.length/PER)+'장이 모두 잘 나왔나요?',text:'응모권 '+job.list.length+'장 · 고객 '+job.plan.length+'명. "네"를 누르면 이 고객들은 "출력됨"으로 표시되고, 다음에는 새 고객만 인쇄됩니다.',ok:'네, 잘 나왔어요',no:'아니요',tone:'good',icon:'🖨'});
+  if(ok){for(const [tr,sn] of job.plan){tr.dataset.sn=JSON.stringify(sn);paintStatus(tr)}
+   store.set('raffle-serial-'+job.d,Math.max(job.last,store.get('raffle-serial-'+job.d,0)));
+   info('✓ '+job.plan.length+'명을 "출력됨"으로 표시했습니다.');update()}
+  else err('표시하지 않았습니다. 문제를 확인한 뒤 "응모권 인쇄하기"를 다시 누르세요.');
+ },300);
 };
-$('askYes').onclick=()=>{
- if(!pending)return;
- for(const [tr,sn] of pending.plan){tr.dataset.sn=JSON.stringify(sn);paintStatus(tr)}
- store.set('raffle-serial-'+pending.d,Math.max(pending.last,store.get('raffle-serial-'+pending.d,0)));
- info('✓ '+pending.plan.length+'명을 "출력됨"으로 표시했습니다.');pending=null;closeAsk();update();
-};
-$('askNo').onclick=()=>{pending=null;closeAsk();err('표시하지 않았습니다. 문제를 확인한 뒤 "응모권 인쇄하기"를 다시 누르세요.')};
-function closeAsk(){$('ask').className=''}
 $('rePg').onclick=()=>{
  const last=store.get(LKEY,[]),tot=Math.ceil(last.length/PER);if(!last.length)return err('지난 인쇄 기록이 없습니다.');
  const want=new Set();
