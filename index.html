@@ -216,6 +216,7 @@ $('modeEn').onclick=()=>{setMode(false);NM.focus()};
 /* 발행일 체크 상태 기억 */
 try{$('useDate').checked=localStorage.getItem('raffle-label-date')==='1'}catch(e){}
 $('useDate').addEventListener('change',e=>{try{localStorage.setItem('raffle-label-date',e.target.checked?'1':'0')}catch(_){}render()});
+addEventListener('beforeunload',e=>{if($('name').value.trim()||$('tel').value){e.preventDefault();e.returnValue=''}});
 addEventListener('resize',render);render();
 </script>
 </body>

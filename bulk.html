@@ -89,6 +89,7 @@ tr.bad td input.amt{border-color:#c0392b;background:#fff5f4}
 <tbody id="rows"></tbody>
 </table>
 <button type="button" id="add">+ 줄 추가</button>
+<p class="note" id="saved"></p>
 </section>
 <aside class="card right">
 <div class="sum">
@@ -104,13 +105,13 @@ tr.bad td input.amt{border-color:#c0392b;background:#fff5f4}
 <p id="msg" role="alert"></p>
 <h2>미리보기 <span id="pvInfo" style="font-size:14px;color:#3f4950;font-weight:400"></span></h2>
 <div id="stage"><div id="pv"></div></div>
-<p class="note">인쇄 창에서 용지 A4, 여백 없음, 배율 100%(실제 크기)로 인쇄한 뒤 점선을 따라 자르세요. '동의함'은 자동 체크됩니다. 입력한 고객 정보는 저장되거나 전송되지 않습니다.</p>
+<p class="note">인쇄 창에서 용지 A4, 여백 없음, 배율 100%(실제 크기)로 인쇄한 뒤 점선을 따라 자르세요. '동의함'은 자동 체크됩니다. 입력한 고객 목록은 이 PC 브라우저에만 저장되고 외부로 전송되지 않습니다. 출력이 끝나면 '목록 비우기'로 지워 주세요.</p>
 </aside>
 </div>
 </main>
 <div id="print"></div>
 <script>
-const $=id=>document.getElementById(id),UNIT=30000,PER=6;
+const $=id=>document.getElementById(id),UNIT=30000,PER=6,RKEY='raffle-bulk-rows';
 const CK='<svg class="ck" viewBox="0 0 10 10"><path d="M1.6 5.2 4.1 7.8 8.8 1.6" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 $('date').value=today();
@@ -149,7 +150,12 @@ function update(){
   if(r.name&&r.cnt>0){people++;tickets+=r.cnt}
  });
  $('sPeople').textContent=people;$('sTickets').textContent=tickets;$('sPages').textContent=Math.ceil(tickets/PER);
- $('msg').textContent='';preview();
+ $('msg').textContent='';preview();save();
+}
+function save(){
+ const rows=[...tb.rows].map(tr=>[...tr.querySelectorAll('input')].map(i=>i.value)).filter(r=>r.some(Boolean));
+ try{rows.length?localStorage.setItem(RKEY,JSON.stringify(rows)):localStorage.removeItem(RKEY)}catch(e){}
+ $('saved').textContent=rows.length?'입력 내용이 이 PC에 자동 저장됩니다.':'';
 }
 function ensureBlank(){const last=tb.rows[tb.rows.length-1];if(!last||[...last.querySelectorAll('input')].some(i=>i.value))addRow()}
 tb.addEventListener('input',e=>{
@@ -211,7 +217,7 @@ $('tpl').onclick=()=>{
 $('add').onclick=()=>addRow({},true);
 $('clear').onclick=()=>{if(!tb.querySelector('input:not([value=""])')&&![...tb.querySelectorAll('input')].some(i=>i.value))return;if(!confirm('입력한 목록을 모두 지울까요?'))return;tb.replaceChildren();addRow({},true);update()};
 $('date').addEventListener('change',update);
-addEventListener('beforeunload',e=>{if([...tb.querySelectorAll('input')].some(i=>i.value)){e.preventDefault();e.returnValue=''}});
+addEventListener('beforeunload',e=>{save();if([...tb.querySelectorAll('input')].some(i=>i.value)){e.preventDefault();e.returnValue=''}});
 /* ── 응모권 생성 ── */
 function tickets(){const out=[];for(const tr of tb.rows){const r=rowData(tr);if(r.name&&r.cnt>0)for(let i=0;i<r.cnt;i++)out.push(r)}return out}
 function ticketEl(r){
@@ -302,7 +308,10 @@ document.addEventListener('keydown',e=>{
 for(const ev of['mousedown','focusin','compositionstart'])document.addEventListener(ev,resetBuf);
 function setMode(ko){koMode=ko;resetBuf();$('modeKo').setAttribute('aria-pressed',ko);$('modeEn').setAttribute('aria-pressed',!ko)}
 $('modeKo').onclick=()=>setMode(true);$('modeEn').onclick=()=>setMode(false);
-addRow();update();tb.querySelector('.nm').focus();
+let restored=[];try{restored=JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){}
+for(const r of restored){const tr=addRow();tr.querySelectorAll('input').forEach((i,k)=>i.value=r[k]||'')}
+ensureBlank();update();tb.querySelector('.nm').focus();
+if(restored.length){$('msg').style.color='#1d6b3a';$('msg').textContent='이전에 입력한 '+restored.length+'줄을 불러왔습니다.'}
 addEventListener('resize',preview);
 </script>
 </body>
